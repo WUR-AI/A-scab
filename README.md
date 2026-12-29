@@ -45,6 +45,15 @@ substitute `Continuous` for `Discrete` to use continuous actions.
 Run the environment tests with `python -m unittest ascab.test`. The tests use
 the bundled weather and work offline.
 
+## Citation
+
+If you use A-scab Gym in your research, please cite the following paper.
+
+Kallenberg, M. G. J., Baja, H., & Athanasiadis, I. *Discovering Effective
+Pesticide Management Strategies with Reinforcement Learning*. Engineering
+Applications of Artificial Intelligence.
+[10.1016/j.engappai.2026.117042](https://doi.org/10.1016/j.engappai.2026.117042)
+
 ## References
 [1] Rossi, V., Giosue, S., & Bugiani, R. (2007). A‐scab (Apple‐scab), a simulation model for estimating
 risk of Venturia inaequalis primary infections. EPPO Bulletin, 37(2), 300-308.

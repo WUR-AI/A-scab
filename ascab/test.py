@@ -1,56 +1,34 @@
-import pandas as pd
-import datetime
-import matplotlib
-matplotlib.use('TkAgg')
-from gymnasium.wrappers import FlattenObservation, FilterObservation
+from math import isfinite
+import unittest
 
-from ascab.utils.weather import get_meteo, summarize_rain
-from ascab.utils.plot import plot_precipitation_with_rain_event
-from ascab.env.env import AScabEnv
-
-try:
-    from stable_baselines3.common.env_checker import check_env
-except ImportError:
-    check_env = None
+import gymnasium as gym
+import numpy as np
 
 
+class EnvironmentTest(unittest.TestCase):
+    def test_registered_environments_run_a_season(self):
+        for split in ("Train", "Val"):
+            for action_type in ("Discrete", "Continuous"):
+                env_id = f"Ascab{split}Env-{action_type}"
+                with self.subTest(env_id=env_id):
+                    env = gym.make(env_id)
+                    try:
+                        observation, _ = env.reset(seed=42)
+                        self.assertTrue(env.observation_space.contains(observation))
 
-
-params = {
-    "latitude": 42.16200214762477,
-    "longitude": 3.092425100060547,
-    "start_date": "2022-08-15",
-    "end_date": "2022-08-18",
-    "hourly": ["temperature_2m", "relative_humidity_2m", "precipitation", "vapour_pressure_deficit", "is_day"],
-    "timezone": "auto"
-}
-
-start_date = datetime.datetime.strptime(params['start_date'], "%Y-%m-%d")
-end_date = datetime.datetime.strptime(params['end_date'], "%Y-%m-%d")
-start_end = [start_date + datetime.timedelta(n) for n in range((end_date - start_date).days + 1)]
-
-
-def test_weather():
-    # import random
-    # day_to_plot = random.choice(dates)
-    df_weather = get_meteo(params, True)
-    df_rain = summarize_rain(start_end, df_weather)
-    day_to_plot = pd.Timestamp('2022-08-15')
-    plot_precipitation_with_rain_event(df_rain, day_to_plot)
-    day_to_plot = pd.Timestamp('2022-08-18')
-    plot_precipitation_with_rain_event(df_rain, day_to_plot)
-
-
-def test_environment():
-    ascab = AScabEnv()
-    ascab = FilterObservation(ascab, filter_keys=["weather", "tree"])
-    ascab = FlattenObservation(ascab)
-    if check_env is not None:
-        check_env(ascab)
-    else:
-        print("Stable-baselines3 is not installed. Skipping environment check.")
+                        zero_action = 0 if action_type == "Discrete" else np.float32(0)
+                        max_steps = (env.unwrapped.dates[1] - env.unwrapped.dates[0]).days
+                        self.assertGreater(max_steps, 0)
+                        for day in range(1, max_steps + 1):
+                            observation, reward, terminated, truncated, info = env.step(zero_action)
+                            self.assertTrue(env.observation_space.contains(observation))
+                            self.assertTrue(isfinite(reward))
+                            self.assertFalse(truncated)
+                            self.assertEqual(len(info["Date"]), day)
+                            self.assertEqual(terminated, day == max_steps)
+                    finally:
+                        env.close()
 
 
 if __name__ == "__main__":
-    test_environment()
-    test_weather()
+    unittest.main()

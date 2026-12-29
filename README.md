@@ -23,8 +23,27 @@ The action space comprises the amount of pesticide to spray, affecting the morta
 ## Installation
 
 ```
-pip install ascab@git+https://github.com/WUR-AI/A-scab
+pip install "ascab @ git+https://github.com/WUR-AI/A-scab.git"
 ```
+
+## Quick start
+
+```python
+import ascab
+import gymnasium as gym
+
+env = gym.make("AscabTrainEnv-Discrete")
+observation, info = env.reset(seed=42)
+observation, reward, terminated, truncated, info = env.step(0)
+env.close()
+```
+
+The package includes the original train and validation weather splits for the
+registered Gymnasium environments. Use `AscabValEnv-Discrete` for validation or
+substitute `Continuous` for `Discrete` to use continuous actions.
+
+Run the environment tests with `python -m unittest ascab.test`. The tests use
+the bundled weather and work offline.
 
 ## References
 [1] Rossi, V., Giosue, S., & Bugiani, R. (2007). A‐scab (Apple‐scab), a simulation model for estimating
